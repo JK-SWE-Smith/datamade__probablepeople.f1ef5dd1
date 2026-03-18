@@ -199,7 +199,7 @@ def tokens2features(tokens) -> list[Feature]:
         token_features = tokenFeatures(token)
         if not seen_comma and previous_features["comma"]:
             seen_comma = True
-        if seen_comma:
+        if not seen_comma:
             token_features["seen.comma"] = True
 
         current_features = token_features.copy()
