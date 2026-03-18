@@ -88,14 +88,10 @@ You must train the model before you can use the parse and tag methods
 To train the model annd create the model file, run:
 parserator train [traindata] [modulename]"""
         )
-
-    tokens = tokenize(raw_string)
     if not tokens:
         return []
 
     features = tokens2features(tokens)
-
-    tags = tagger.tag(features)
     return list(zip(tokens, tags))
 
 
