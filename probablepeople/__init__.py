@@ -119,35 +119,6 @@ def tag(
         "OtherCorporationNameBranchIdentifier",
     )
 
-    for token, label in parse(raw_string, type):
-
-        if label == "And":
-            and_label = True
-        elif label == "AKA":
-            aka_label = True
-        elif label == "ProxyFor":
-            proxy_label = True
-
-        elif and_label and label in tagged:
-            label = "Second" + label
-        elif aka_label and label in tagged:
-            label = "Other" + label
-        elif proxy_label and label in tagged:
-            label = "Proxied" + label
-
-        if label not in tagged:
-            tagged[label] = [token]
-
-        elif label == prev_label or prev_label in interrupting_tags:
-            tagged[label].append(token)
-        elif label in interrupting_tags:
-            tagged[label].append(token)
-
-        else:
-            raise RepeatedLabelError(raw_string, parse(raw_string), label)
-
-        prev_label = label
-
     tagged_name = {}
     for label in tagged:
         component = " ".join(tagged[label])
@@ -229,7 +200,6 @@ def tokenFeatures(token: str) -> Feature:
         token_clean = token_abbrev = token
 
     else:
-        token_clean = re.sub(r"(^[\W]*)|([^.\w]*$)", "", token.lower())
         token_abbrev = re.sub(r"\W", "", token_clean)
 
     metaphone = doublemetaphone(token_abbrev)
@@ -264,7 +234,6 @@ def tokenFeatures(token: str) -> Feature:
 
     reversed_token = token_abbrev[::-1]
     for i in range(1, len(token_abbrev)):
-        features["prefix_%s" % i] = token_abbrev[:i]
         features["suffix_%s" % i] = reversed_token[:i][::-1]
         if i > 4:
             break
