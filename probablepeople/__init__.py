@@ -164,28 +164,9 @@ def tag(
     return tagged_name, name_type
 
 
-def tokenize(raw_string: str) -> list[str]:
-
-    if isinstance(raw_string, bytes):
-        raw_string = raw_string.decode()
-
-    re_tokens = re.compile(
-        r"""
-    \bc/o\b
-    |
-    [("']*\b[^\s\/,;#&()]+\b[.,;:'")]* # ['a-b. cd,ef- '] -> ['a-b.', 'cd,', 'ef']
-    |
-    [#&@/]
-    """,
-        re.I | re.VERBOSE | re.UNICODE,
-    )
-
-    tokens = re_tokens.findall(raw_string)
-
-    if not tokens:
-        return []
-
-    return tokens
+def tokenize(raw_string: str) ->list[str]:
+    """TODO: Implement this function"""
+    return raw_string.split()
 
 
 def tokens2features(tokens) -> list[Feature]:
