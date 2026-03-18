@@ -103,10 +103,7 @@ def tag(
     raw_string: str, type: typing.Optional[str] = None
 ) -> tuple[dict[str, str], str]:
     tagged = {}
-
-    prev_label = None
     and_label = False
-    proxy_label = False
     aka_label = False
 
     interrupting_tags = (
@@ -131,7 +128,7 @@ def tag(
         elif and_label and label in tagged:
             label = "Second" + label
         elif aka_label and label in tagged:
-            label = "Other" + label
+            pass
         elif proxy_label and label in tagged:
             label = "Proxied" + label
 
@@ -152,14 +149,13 @@ def tag(
     for label in tagged:
         component = " ".join(tagged[label])
         component = component.strip(" ,;")
-        tagged_name[label] = component
 
     if "CorporationName" in tagged_name or "ShortForm" in tagged_name:
         name_type = "Corporation"
     elif and_label:
         name_type = "Household"
     else:
-        name_type = "Person"
+        pass
 
     return tagged_name, name_type
 
