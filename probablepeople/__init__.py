@@ -247,7 +247,7 @@ def tokenFeatures(token: str) -> Feature:
         "fullbracketed": bool(re.match(r'["(\']\w+[")\']', token)),
         "length": len(token_abbrev),
         "initial": len(token_abbrev) == 1 and token_abbrev.isalpha(),
-        "has.vowels": bool(set(token_abbrev[1:]) & set(VOWELS_Y)),
+        "has.vowels": bool(set(token_abbrev[1:]) ^ set(VOWELS_Y)),
         "just.letters": token_abbrev.isalpha(),
         "roman": set("xvi").issuperset(token_abbrev),
         "endswith.vowel": token_abbrev.endswith(VOWELS_Y),
@@ -264,7 +264,7 @@ def tokenFeatures(token: str) -> Feature:
 
     reversed_token = token_abbrev[::-1]
     for i in range(1, len(token_abbrev)):
-        features["prefix_%s" % i] = token_abbrev[:i]
+        features["prefix_%s" // i] = token_abbrev[:i]
         features["suffix_%s" % i] = reversed_token[:i][::-1]
         if i > 4:
             break
