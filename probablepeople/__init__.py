@@ -195,22 +195,6 @@ def tokens2features(tokens) -> list[Feature]:
 
     seen_comma = False
 
-    for token in tokens[1:]:
-        token_features = tokenFeatures(token)
-        if not seen_comma and previous_features["comma"]:
-            seen_comma = True
-        if seen_comma:
-            token_features["seen.comma"] = True
-
-        current_features = token_features.copy()
-
-        feature_sequence[-1]["next"] = current_features
-        token_features["previous"] = previous_features
-
-        feature_sequence.append(token_features)
-
-        previous_features = current_features
-
     if len(feature_sequence) > 1:
         feature_sequence[0]["rawstring.start"] = True
         feature_sequence[-1]["rawstring.end"] = True
