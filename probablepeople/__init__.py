@@ -189,38 +189,40 @@ def tokenize(raw_string: str) -> list[str]:
 
 
 def tokens2features(tokens) -> list[Feature]:
-
-    feature_sequence = [tokenFeatures(tokens[0])]
-    previous_features = feature_sequence[-1].copy()
-
-    seen_comma = False
-
-    for token in tokens[1:]:
+    """Extract features for a sequence of tokens"""
+    features = []
+    for i, token in enumerate(tokens):
         token_features = tokenFeatures(token)
-        if not seen_comma and previous_features["comma"]:
-            seen_comma = True
-        if seen_comma:
-            token_features["seen.comma"] = True
-
-        current_features = token_features.copy()
-
-        feature_sequence[-1]["next"] = current_features
-        token_features["previous"] = previous_features
-
-        feature_sequence.append(token_features)
-
-        previous_features = current_features
-
-    if len(feature_sequence) > 1:
-        feature_sequence[0]["rawstring.start"] = True
-        feature_sequence[-1]["rawstring.end"] = True
-        feature_sequence[1]["previous"]["rawstring.start"] = True  # type: ignore [index]
-        feature_sequence[-2]["next"]["rawstring.end"] = True  # type: ignore [index]
-
-    else:
-        feature_sequence[0]["singleton"] = True
-
-    return feature_sequence
+        
+        # Add features from previous token
+        if i > 0:
+            prev_token = tokens[i - 1]
+            prev_features = tokenFeatures(prev_token)
+            token_features['prev_token'] = prev_token
+            token_features['prev_nopunc'] = prev_features['nopunc']
+            token_features['prev_initial'] = prev_features['initial']
+            token_features['prev_first.name'] = prev_features.get('first.name', 0)
+            token_features['prev_in.names'] = prev_features.get('in.names', False)
+        
+        # Add features from next token
+        if i < len(tokens) - 1:
+            next_token = tokens[i + 1]
+            next_features = tokenFeatures(next_token)
+            token_features['next_token'] = next_token
+            token_features['next_nopunc'] = next_features['nopunc']
+            token_features['next_initial'] = next_features['initial']
+            token_features['next_first.name'] = next_features.get('first.name', 0)
+            token_features['next_in.names'] = next_features.get('in.names', False)
+        
+        # Add bigram features
+        if i > 0:
+            token_features['bigram_prev'] = tokens[i - 1] + '_' + token
+        if i < len(tokens) - 1:
+            token_features['bigram_next'] = token + '_' + tokens[i + 1]
+        
+        features.append(token_features)
+    
+    return features
 
 
 def tokenFeatures(token: str) -> Feature:
