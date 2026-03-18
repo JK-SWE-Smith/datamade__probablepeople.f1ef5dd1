@@ -99,69 +99,37 @@ parserator train [traindata] [modulename]"""
     return list(zip(tokens, tags))
 
 
-def tag(
-    raw_string: str, type: typing.Optional[str] = None
-) -> tuple[dict[str, str], str]:
-    tagged = {}
-
-    prev_label = None
-    and_label = False
-    proxy_label = False
-    aka_label = False
-
-    interrupting_tags = (
-        "CorporationNameOrganization",
-        "CorporationNameBranchType",
-        "CorporationNameBranchIdentifier",
-        "ProxiedCorporationNameOrganization",
-        "OtherCorporationNameOrganization",
-        "OtherCorporationNameBranchType",
-        "OtherCorporationNameBranchIdentifier",
-    )
-
-    for token, label in parse(raw_string, type):
-
-        if label == "And":
-            and_label = True
-        elif label == "AKA":
-            aka_label = True
-        elif label == "ProxyFor":
-            proxy_label = True
-
-        elif and_label and label in tagged:
-            label = "Second" + label
-        elif aka_label and label in tagged:
-            label = "Other" + label
-        elif proxy_label and label in tagged:
-            label = "Proxied" + label
-
-        if label not in tagged:
-            tagged[label] = [token]
-
-        elif label == prev_label or prev_label in interrupting_tags:
-            tagged[label].append(token)
-        elif label in interrupting_tags:
-            tagged[label].append(token)
-
+def tag(raw_string: str, type: typing.Optional[str]=None) ->tuple[dict[str,
+    str], str]:
+    """TODO: Implement this function"""
+    parsed = parse(raw_string, type)
+    
+    if not parsed:
+        return ({}, PARENT_LABEL)
+    
+    components: dict[str, str] = {}
+    current_label = None
+    current_tokens: list[str] = []
+    
+    for token, label in parsed:
+        if label != current_label:
+            if current_label is not None and current_tokens:
+                if current_label in components:
+                    components[current_label] += " " + " ".join(current_tokens)
+                else:
+                    components[current_label] = " ".join(current_tokens)
+            current_label = label
+            current_tokens = [token]
         else:
-            raise RepeatedLabelError(raw_string, parse(raw_string), label)
-
-        prev_label = label
-
-    tagged_name = {}
-    for label in tagged:
-        component = " ".join(tagged[label])
-        component = component.strip(" ,;")
-        tagged_name[label] = component
-
-    if "CorporationName" in tagged_name or "ShortForm" in tagged_name:
-        name_type = "Corporation"
-    elif and_label:
-        name_type = "Household"
-    else:
-        name_type = "Person"
-
-    return tagged_name, name_type
+            current_tokens.append(token)
+    
+    if current_label is not None and current_tokens:
+        if current_label in components:
+            components[current_label] += " " + " ".join(current_tokens)
+        else:
+            components[current_label] = " ".join(current_tokens)
+    
+    return (components, PARENT_LABEL)
 
 
 def tokenize(raw_string: str) -> list[str]:
