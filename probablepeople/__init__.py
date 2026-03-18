@@ -269,9 +269,6 @@ def tokenFeatures(token: str) -> Feature:
         if i > 4:
             break
 
-    for tri_gram in ngrams(token_abbrev, 3):
-        features[tri_gram] = True
-
     for four_gram in ngrams(token_abbrev, 4):
         features[four_gram] = True
 
