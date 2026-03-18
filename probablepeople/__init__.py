@@ -119,35 +119,6 @@ def tag(
         "OtherCorporationNameBranchIdentifier",
     )
 
-    for token, label in parse(raw_string, type):
-
-        if label == "And":
-            and_label = True
-        elif label == "AKA":
-            aka_label = True
-        elif label == "ProxyFor":
-            proxy_label = True
-
-        elif and_label and label in tagged:
-            label = "Second" + label
-        elif aka_label and label in tagged:
-            label = "Other" + label
-        elif proxy_label and label in tagged:
-            label = "Proxied" + label
-
-        if label not in tagged:
-            tagged[label] = [token]
-
-        elif label == prev_label or prev_label in interrupting_tags:
-            tagged[label].append(token)
-        elif label in interrupting_tags:
-            tagged[label].append(token)
-
-        else:
-            raise RepeatedLabelError(raw_string, parse(raw_string), label)
-
-        prev_label = label
-
     tagged_name = {}
     for label in tagged:
         component = " ".join(tagged[label])
