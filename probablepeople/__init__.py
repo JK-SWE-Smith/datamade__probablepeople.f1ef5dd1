@@ -288,12 +288,7 @@ def vowelRatio(token: str) -> typing.Union[int, bool]:
 
 
 def digits(token: str) -> typing.Literal["all_digits", "some_digits", "no_digits"]:
-    if token.isdigit():
-        return "all_digits"
-    elif set(token) & set(string.digits):
-        return "some_digits"
-    else:
-        return "no_digits"
+    pass
 
 
 def ngrams(word: str, n: int = 2) -> typing.Generator[str, None, None]:
