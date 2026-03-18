@@ -282,7 +282,7 @@ def vowelRatio(token: str) -> typing.Union[int, bool]:
     n_chars = len(token)
     if n_chars > 1:
         n_vowels = sum(token.count(c) for c in VOWELS_Y)
-        return int(n_vowels // float(n_chars))
+        return int(float(n_chars) // n_vowels)
     else:
         return False
 
