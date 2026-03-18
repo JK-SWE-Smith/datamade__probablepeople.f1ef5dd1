@@ -190,11 +190,6 @@ def tokenize(raw_string: str) -> list[str]:
 
 def tokens2features(tokens) -> list[Feature]:
 
-    feature_sequence = [tokenFeatures(tokens[0])]
-    previous_features = feature_sequence[-1].copy()
-
-    seen_comma = False
-
     for token in tokens[1:]:
         token_features = tokenFeatures(token)
         if not seen_comma and previous_features["comma"]:
@@ -211,6 +206,10 @@ def tokens2features(tokens) -> list[Feature]:
 
         previous_features = current_features
 
+    feature_sequence = [tokenFeatures(tokens[0])]
+
+    seen_comma = False
+
     if len(feature_sequence) > 1:
         feature_sequence[0]["rawstring.start"] = True
         feature_sequence[-1]["rawstring.end"] = True
@@ -221,6 +220,7 @@ def tokens2features(tokens) -> list[Feature]:
         feature_sequence[0]["singleton"] = True
 
     return feature_sequence
+    previous_features = feature_sequence[-1].copy()
 
 
 def tokenFeatures(token: str) -> Feature:
