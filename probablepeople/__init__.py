@@ -279,12 +279,17 @@ def tokenFeatures(token: str) -> Feature:
 
 
 def vowelRatio(token: str) -> typing.Union[int, bool]:
-    n_chars = len(token)
-    if n_chars > 1:
-        n_vowels = sum(token.count(c) for c in VOWELS_Y)
-        return int(n_vowels // float(n_chars))
-    else:
+    """TODO: Implement this function"""
+    if not token:
         return False
+    
+    vowel_count = sum(1 for char in token.lower() if char in VOWELS_Y)
+    total_chars = len(token)
+    
+    if vowel_count > total_chars / 2:
+        return True
+    
+    return vowel_count
 
 
 def digits(token: str) -> typing.Literal["all_digits", "some_digits", "no_digits"]:
