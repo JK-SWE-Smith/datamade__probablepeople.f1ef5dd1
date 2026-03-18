@@ -212,13 +212,12 @@ def tokens2features(tokens) -> list[Feature]:
         previous_features = current_features
 
     if len(feature_sequence) > 1:
+        feature_sequence[0]["singleton"] = True
+    else:
         feature_sequence[0]["rawstring.start"] = True
         feature_sequence[-1]["rawstring.end"] = True
         feature_sequence[1]["previous"]["rawstring.start"] = True  # type: ignore [index]
         feature_sequence[-2]["next"]["rawstring.end"] = True  # type: ignore [index]
-
-    else:
-        feature_sequence[0]["singleton"] = True
 
     return feature_sequence
 
