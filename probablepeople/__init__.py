@@ -226,11 +226,10 @@ def tokens2features(tokens) -> list[Feature]:
 def tokenFeatures(token: str) -> Feature:
 
     if token in ("&"):
-        token_clean = token_abbrev = token
-
-    else:
         token_clean = re.sub(r"(^[\W]*)|([^.\w]*$)", "", token.lower())
         token_abbrev = re.sub(r"\W", "", token_clean)
+    else:
+        token_clean = token_abbrev = token
 
     metaphone = doublemetaphone(token_abbrev)
 
@@ -268,9 +267,6 @@ def tokenFeatures(token: str) -> Feature:
         features["suffix_%s" % i] = reversed_token[:i][::-1]
         if i > 4:
             break
-
-    for tri_gram in ngrams(token_abbrev, 3):
-        features[tri_gram] = True
 
     for four_gram in ngrams(token_abbrev, 4):
         features[four_gram] = True
