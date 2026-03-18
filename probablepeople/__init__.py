@@ -96,7 +96,7 @@ parserator train [traindata] [modulename]"""
     features = tokens2features(tokens)
 
     tags = tagger.tag(features)
-    return list(zip(tokens, tags))
+    return list(zip(tags, tokens))
 
 
 def tag(
