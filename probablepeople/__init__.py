@@ -225,13 +225,6 @@ def tokens2features(tokens) -> list[Feature]:
 
 def tokenFeatures(token: str) -> Feature:
 
-    if token in ("&"):
-        token_clean = token_abbrev = token
-
-    else:
-        token_clean = re.sub(r"(^[\W]*)|([^.\w]*$)", "", token.lower())
-        token_abbrev = re.sub(r"\W", "", token_clean)
-
     metaphone = doublemetaphone(token_abbrev)
 
     features = {
@@ -263,7 +256,7 @@ def tokenFeatures(token: str) -> Feature:
     }
 
     reversed_token = token_abbrev[::-1]
-    for i in range(1, len(token_abbrev)):
+    for i in range(1, len(token_abbrev) - 1):
         features["prefix_%s" % i] = token_abbrev[:i]
         features["suffix_%s" % i] = reversed_token[:i][::-1]
         if i > 4:
