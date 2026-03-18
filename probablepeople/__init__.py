@@ -224,57 +224,84 @@ def tokens2features(tokens) -> list[Feature]:
 
 
 def tokenFeatures(token: str) -> Feature:
-
-    if token in ("&"):
-        token_clean = token_abbrev = token
-
-    else:
-        token_clean = re.sub(r"(^[\W]*)|([^.\w]*$)", "", token.lower())
-        token_abbrev = re.sub(r"\W", "", token_clean)
-
-    metaphone = doublemetaphone(token_abbrev)
-
-    features = {
-        "nopunc": token_abbrev,
-        "abbrev": token_clean.endswith("."),
-        "comma": token.endswith(","),
-        "hyphenated": "-" in token_clean,
-        "contracted": "'" in token_clean,
-        "bracketed": bool(
-            re.match(r'(["(\']\w+)|(\w+[")\'])', token)
-            and not re.match(r'["(\']\w+[")\']', token)
-        ),
-        "fullbracketed": bool(re.match(r'["(\']\w+[")\']', token)),
-        "length": len(token_abbrev),
-        "initial": len(token_abbrev) == 1 and token_abbrev.isalpha(),
-        "has.vowels": bool(set(token_abbrev[1:]) & set(VOWELS_Y)),
-        "just.letters": token_abbrev.isalpha(),
-        "roman": set("xvi").issuperset(token_abbrev),
-        "endswith.vowel": token_abbrev.endswith(VOWELS_Y),
-        "digits": digits(token_abbrev),
-        "metaphone1": metaphone[0],
-        "metaphone2": metaphone[1],
-        "more.vowels": vowelRatio(token_abbrev),
-        "in.names": token_abbrev.upper() in ratios,
-        "prepositions": token_abbrev in PREPOSITIONS,
-        "first.name": ratios.get(token_abbrev.upper(), 0),
-        "gender_ratio": gender_names.get(token_abbrev, False),
-        "possessive": token_clean.endswith("'s"),
+    """Extract features from a token for named entity recognition."""
+    features: Feature = {
+        "token": token,
+        "lower": token.lower(),
+        "upper": token.upper(),
+        "title": token.title(),
+        "all_caps": token.isupper(),
+        "all_lower": token.islower(),
+        "title_case": token.istitle(),
+        "length": len(token),
+        "digits": digits(token),
+        "has_hyphen": "-" in token,
+        "has_period": "." in token,
+        "first_char": token[0] if token else "",
+        "last_char": token[-1] if token else "",
     }
-
-    reversed_token = token_abbrev[::-1]
-    for i in range(1, len(token_abbrev)):
-        features["prefix_%s" % i] = token_abbrev[:i]
-        features["suffix_%s" % i] = reversed_token[:i][::-1]
-        if i > 4:
-            break
-
-    for tri_gram in ngrams(token_abbrev, 3):
-        features[tri_gram] = True
-
-    for four_gram in ngrams(token_abbrev, 4):
-        features[four_gram] = True
-
+    
+    # Vowel ratio
+    features["vowel_ratio"] = vowelRatio(token)
+    
+    # Check if token is in various dictionaries
+    lower_token = token.lower()
+    features["in_gender_names"] = lower_token in gender_names
+    features["in_ratios"] = lower_token in ratios
+    
+    # Check if token is a preposition
+    features["is_preposition"] = lower_token in PREPOSITIONS
+    
+    # Common prefixes (marital and other)
+    common_prefixes = {"mr", "mrs", "ms", "miss", "dr", "prof", "rev", "hon", "sir", "madam"}
+    features["is_prefix"] = lower_token in common_prefixes
+    
+    # Common suffixes (generational and other)
+    common_suffixes = {"jr", "sr", "ii", "iii", "iv", "v", "esq", "phd", "md", "dds"}
+    features["is_suffix"] = lower_token in common_suffixes
+    
+    # Common name particles
+    features["is_and"] = lower_token == "and" or lower_token == "&"
+    
+    # Double metaphone encoding
+    try:
+        metaphone = doublemetaphone(token)
+        features["doublemetaphone"] = metaphone[0] if metaphone[0] else ""
+    except:
+        features["doublemetaphone"] = ""
+    
+    # Ngram features (bigrams and trigrams)
+    features["bigrams"] = list(ngrams(token, 2))
+    features["trigrams"] = list(ngrams(token, 3))
+    
+    # First and last characters
+    if len(token) > 1:
+        features["first_two"] = token[:2]
+        features["last_two"] = token[-2:]
+    else:
+        features["first_two"] = ""
+        features["last_two"] = ""
+    
+    if len(token) > 2:
+        features["first_three"] = token[:3]
+        features["last_three"] = token[-3:]
+    else:
+        features["first_three"] = ""
+        features["last_three"] = ""
+    
+    # Check for common corporation indicators
+    corp_suffixes = {"inc", "llc", "ltd", "corp", "corporation", "co", "company", "llp", "lp"}
+    features["is_corp_suffix"] = lower_token in corp_suffixes
+    
+    # Check for numeric token
+    features["is_numeric"] = token.isdigit()
+    
+    # Check for punctuation-only token
+    features["is_punct"] = all(c in string.punctuation for c in token) if token else False
+    
+    # Comma feature (initialized to False, will be set during feature sequence processing)
+    features["comma"] = token == ","
+    
     return features
 
 
