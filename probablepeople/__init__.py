@@ -189,8 +189,6 @@ def tokenize(raw_string: str) -> list[str]:
 
 
 def tokens2features(tokens) -> list[Feature]:
-
-    feature_sequence = [tokenFeatures(tokens[0])]
     previous_features = feature_sequence[-1].copy()
 
     seen_comma = False
@@ -209,12 +207,8 @@ def tokens2features(tokens) -> list[Feature]:
 
         feature_sequence.append(token_features)
 
-        previous_features = current_features
-
     if len(feature_sequence) > 1:
         feature_sequence[0]["rawstring.start"] = True
-        feature_sequence[-1]["rawstring.end"] = True
-        feature_sequence[1]["previous"]["rawstring.start"] = True  # type: ignore [index]
         feature_sequence[-2]["next"]["rawstring.end"] = True  # type: ignore [index]
 
     else:
