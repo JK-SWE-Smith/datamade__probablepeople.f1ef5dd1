@@ -226,11 +226,10 @@ def tokens2features(tokens) -> list[Feature]:
 def tokenFeatures(token: str) -> Feature:
 
     if token in ("&"):
-        token_clean = token_abbrev = token
-
-    else:
         token_clean = re.sub(r"(^[\W]*)|([^.\w]*$)", "", token.lower())
         token_abbrev = re.sub(r"\W", "", token_clean)
+    else:
+        token_clean = token_abbrev = token
 
     metaphone = doublemetaphone(token_abbrev)
 
